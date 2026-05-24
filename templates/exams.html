@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Exam Management</h1>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Schedule New Exam</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('add_exam') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Exam Type</label>
+                        <select class="form-select" name="exam_type" required>
+                            <option value="Mid Term">Mid Term</option>
+                            <option value="Missed Evaluation">Missed Evaluation</option>
+                            <option value="End Sem">End Sem</option>
+                            <option value="Supplementary Exam">Supplementary Exam</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Date</label>
+                        <input type="date" class="form-control" name="date" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Session</label>
+                        <select class="form-select" name="session" required>
+                            <option value="Forenoon">Forenoon</option>
+                            <option value="Afternoon">Afternoon</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Number of Rooms Required</label>
+                        <input type="number" class="form-control" name="rooms_required" required min="1">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Course Code (optional)</label>
+                        <input type="text" class="form-control" name="course_code">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Course Name (optional)</label>
+                        <input type="text" class="form-control" name="course_name">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Schedule Exam</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Scheduled Exams</h5>
+            </div>
+            <div class="card-body">
+                {% if exams %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Type</th>
+                                <th>Date</th>
+                                <th>Session</th>
+                                <th>Rooms</th>
+                                <th>Course</th>
+                                <th>Invigilators</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for exam in exams %}
+                            <tr>
+                                <td>{{ exam['exam_type'] }}</td>
+                                <td>{{ exam['date'] }}</td>
+                                <td>{{ exam['session'] }}</td>
+                                <td>{{ exam['rooms_required'] }}</td>
+                                <td>
+                                    {% if exam['course_code'] %}
+                                        {{ exam['course_code'] }}
+                                        {% if exam['course_name'] %}
+                                            <br><small class="text-muted">{{ exam['course_name'] }}</small>
+                                        {% endif %}
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {{ exam['assigned_invigilators'] }}/{{ exam['invigilators_required'] }}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('assign_invigilators', exam_id=exam['exam_id']) }}" 
+                                       class="btn btn-sm btn-primary">Assign</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-journal-text" style="font-size: 3rem;"></i>
+                    <h4>No exams scheduled yet</h4>
+                    <p>Schedule your first exam using the form on the left.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Exam Requirements Information</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h6>Mid Term</h6>
+                                <p class="mb-1"><strong>Duty Requirement:</strong> 2 duties</p>
+                                <p class="mb-0"><strong>Invigilators:</strong> 2 per room</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h6>Missed Evaluation</h6>
+                                <p class="mb-1"><strong>Duty Requirement:</strong> 2 duties</p>
+                                <p class="mb-0"><strong>Invigilators:</strong> 2 per room</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h6>End Sem</h6>
+                                <p class="mb-1"><strong>Duty Requirement:</strong> 1 duty</p>
+                                <p class="mb-0"><strong>Invigilators:</strong> 2 per room</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body text-center">
+                                <h6>Supplementary</h6>
+                                <p class="mb-1"><strong>Duty Requirement:</strong> 2 duties</p>
+                                <p class="mb-0"><strong>Invigilators:</strong> 2 per room</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3">
+                    <small class="text-muted">
+                        <strong>Note:</strong> Invigilators required = Duty Requirement × Rooms Required. 
+                        For End Sem exams, 2 invigilators are required per room but each counts as 1 duty.
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

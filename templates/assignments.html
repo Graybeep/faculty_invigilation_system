@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-primary text-white">
+                <h5>Assign Invigilators for Exam</h5>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6>Exam Details:</h6>
+                        <ul class="list-group">
+                            <li class="list-group-item"><strong>Type:</strong> {{ exam['exam_type'] }}</li>
+                            <li class="list-group-item"><strong>Date:</strong> {{ exam['date'] }}</li>
+                            <li class="list-group-item"><strong>Session:</strong> {{ exam['session'] }}</li>
+                            <li class="list-group-item"><strong>Rooms Required:</strong> {{ exam['rooms_required'] }}</li>
+                            <li class="list-group-item"><strong>Invigilators Required:</strong> {{ exam['invigilators_required'] }}</li>
+                            {% if exam['course_code'] %}
+                            <li class="list-group-item"><strong>Course:</strong> {{ exam['course_code'] }} - {{ exam['course_name'] }}</li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </div>
+
+                <form method="POST" action="{{ url_for('make_assignment') }}">
+                    <input type="hidden" name="exam_id" value="{{ exam['exam_id'] }}">
+                    
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="card">
+                                <div class="card-header bg-info text-white">
+                                    <h6>Select Faculty (Select {{ exam['invigilators_required'] }} faculty members)</h6>
+                                </div>
+                                <div class="card-body">
+                                    {% if faculty %}
+                                    <div class="table-responsive">
+                                        <table class="table table-striped">
+                                            <thead>
+                                                <tr>
+                                                    <th>Select</th>
+                                                    <th>Name</th>
+                                                    <th>Designation</th>
+                                                    <th>Department</th>
+                                                    <th>Remaining Duties</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for fac in faculty %}
+                                                <tr>
+                                                    <td>
+                                                        <input class="form-check-input" type="checkbox" 
+                                                               name="faculty_ids" value="{{ fac['faculty_id'] }}" 
+                                                               id="fac{{ fac['faculty_id'] }}">
+                                                    </td>
+                                                    <td>{{ fac['name'] }}</td>
+                                                    <td>
+                                                        {% set designation_map = {
+                                                            'Level1': 'Professor',
+                                                            'Level2': 'Associate Professor',
+                                                            'Level3': 'Assistant Professor',
+                                                            'Level4': 'Lecturer'
+                                                        } %}
+                                                        {% set display_designation = designation_map.get(fac['designation'], fac['designation']) %}
+                                                        <span class="badge bg-{% if display_designation == 'Professor' %}danger{% elif display_designation == 'Associate Professor' %}warning{% elif display_designation == 'Assistant Professor' %}info{% else %}secondary{% endif %}">
+                                                            {{ display_designation }}
+                                                        </span>
+                                                    </td>
+                                                    <td>{{ fac['department'] }}</td>
+                                                    <td>
+                                                        <span class="badge bg-{% if fac['remaining_duties'] > 5 %}success{% elif fac['remaining_duties'] > 0 %}warning{% else %}danger{% endif %}">
+                                                            {{ fac['remaining_duties'] }}
+                                                        </span>
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% else %}
+                                    <div class="alert alert-warning">
+                                        No available faculty with remaining duties for this session.
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-success" {% if not faculty %}disabled{% endif %}>
+                            Assign Invigilators
+                        </button>
+                        <a href="{{ url_for('exams') }}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Reports</h1>
+    <a href="{{ url_for('export_schedule') }}" class="btn btn-success">
+        Export Schedule
+    </a>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Faculty Workload Report</h5>
+            </div>
+            <div class="card-body">
+                {% if faculty_workload %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Faculty Name</th>
+                                <th>Designation</th>
+                                <th>Department</th>
+                                <th>Total Duties</th>
+                                <th>Completed</th>
+                                <th>Remaining</th>
+                                <th>Exams Assigned</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for faculty in faculty_workload %}
+                            <tr>
+                                <td>{{ faculty['name'] }}</td>
+                                <td>{{ faculty['designation'] }}</td>
+                                <td>{{ faculty['department'] }}</td>
+                                <td>{{ faculty['total_duties'] }}</td>
+                                <td>{{ faculty['duties_completed'] }}</td>
+                                <td>{{ faculty['remaining_duties'] }}</td>
+                                <td>{{ faculty['exams_assigned'] }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-file-text" style="font-size: 3rem;"></i>
+                    <h4>No faculty workload data</h4>
+                    <p>No faculty workload data available.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Exam Assignments Report</h5>
+            </div>
+            <div class="card-body">
+                {% if exam_assignments %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Exam Type</th>
+                                <th>Date</th>
+                                <th>Session</th>
+                                <th>Course</th>
+                                <th>Faculty Assigned</th>
+                                <th>Required</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for exam in exam_assignments %}
+                            <tr>
+                                <td>{{ exam['exam_type'] }}</td>
+                                <td>{{ exam['date'] }}</td>
+                                <td>{{ exam['session'] }}</td>
+                                <td>{{ exam['course_code'] or 'N/A' }}</td>
+                                <td>{{ exam['faculty_assigned'] }}</td>
+                                <td>{{ exam['invigilators_required'] }}</td>
+                                <td>
+                                    {{ 'Complete' if exam['faculty_assigned'] >= exam['invigilators_required'] else 'Pending' }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-file-text" style="font-size: 3rem;"></i>
+                    <h4>No exam assignment data</h4>
+                    <p>No exam assignment data available.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Duty Distribution Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <h5>Professors</h5>
+                            <h3>
+                                {% set prof_duties = [] %}
+                                {% for faculty in faculty_workload if faculty.designation == 'Professor' %}
+                                    {% set _ = prof_duties.append(faculty.duties_completed) %}
+                                {% endfor %}
+                                {{ prof_duties | sum if prof_duties else 0 }}
+                            </h3>
+                            <p>Total Duties Completed</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <h5>Associate Professors</h5>
+                            <h3>
+                                {% set assoc_duties = [] %}
+                                {% for faculty in faculty_workload if faculty.designation == 'Associate Professor' %}
+                                    {% set _ = assoc_duties.append(faculty.duties_completed) %}
+                                {% endfor %}
+                                {{ assoc_duties | sum if assoc_duties else 0 }}
+                            </h3>
+                            <p>Total Duties Completed</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <h5>Assistant Professors</h5>
+                            <h3>
+                                {% set assist_duties = [] %}
+                                {% for faculty in faculty_workload if faculty.designation == 'Assistant Professor' %}
+                                    {% set _ = assist_duties.append(faculty.duties_completed) %}
+                                {% endfor %}
+                                {{ assist_duties | sum if assist_duties else 0 }}
+                            </h3>
+                            <p>Total Duties Completed</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card">
+                            <h5>Lecturers</h5>
+                            <h3>
+                                {% set lect_duties = [] %}
+                                {% for faculty in faculty_workload if faculty.designation == 'Lecturer' %}
+                                    {% set _ = lect_duties.append(faculty.duties_completed) %}
+                                {% endfor %}
+                                {{ lect_duties | sum if lect_duties else 0 }}
+                            </h3>
+                            <p>Total Duties Completed</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

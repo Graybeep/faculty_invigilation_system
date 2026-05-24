@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Examination Halls</h1>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addHallModal">
+        Add Hall
+    </button>
+</div>
+
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5>Hall List</h5>
+            </div>
+            <div class="card-body">
+                {% if halls %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Hall Name</th>
+                                <th>Capacity</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for hall in halls %}
+                            <tr>
+                                <td>{{ hall['hall_name'] }}</td>
+                                <td>{{ hall['capacity'] }} students</td>
+                                <td>
+                                    {{ 'Available' if hall['is_available'] else 'Unavailable' }}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('toggle_hall', hall_id=hall['hall_id']) }}" 
+                                       class="btn btn-sm btn-{{ 'danger' if hall['is_available'] else 'success' }}">
+                                        {{ 'Make Unavailable' if hall['is_available'] else 'Make Available' }}
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-building" style="font-size: 3rem;"></i>
+                    <h4>No Examination Halls</h4>
+                    <p>Add examination halls to get started.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="addHallModal" tabindex="-1" aria-labelledby="addHallModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="addHallModalLabel">Add Examination Hall</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="POST" action="{{ url_for('add_hall') }}">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Hall Name</label>
+                        <input type="text" class="form-control" name="hall_name" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Capacity</label>
+                        <input type="number" class="form-control" name="capacity" required min="1">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Hall</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
